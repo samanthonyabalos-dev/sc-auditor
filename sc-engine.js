@@ -35,7 +35,7 @@ function parseISO(s){const x=String(s??'').trim().match(/^(\d{1,4})-(\d{1,2})-(\
 function fromSerial(serial){const n=Number(serial);if(!Number.isInteger(n)||n<1||n===60||n>2958465)return null;const d=new Date(Date.UTC(1899,11,31)+(n>60?n-1:n)*86400000);const y=d.getUTCFullYear(),m=d.getUTCMonth()+1,dd=d.getUTCDate();return validDate(y,m,dd)?{y,m,d:dd,iso:iso(y,m,dd)}:null;}
 function parseDate(raw){const text=String(raw??'').trim();const isoDate=parseISO(text);if(isoDate)return isoDate;let m=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){const y=+m[3],mo=+m[1],d=+m[2];return validDate(y,mo,d)?{y,m:mo,d,iso:iso(y,mo,d)}:null;}if(/^\d+$/.test(text))return fromSerial(text);return null;}
 const BYDAY={sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
-function parseWeekday(raw){const v=BYDAY[String(raw??'').trim().toLowerCase().replace(/\.$/,'')];return v===undefined?null:v;}
+function parseWeekday(raw){const key=String(raw??'').trim().toLowerCase().replace(/\.$/,'');return Object.hasOwn(BYDAY,key)?BYDAY[key]:null;}
 function difference(recorded,computed){const r=(recorded-computed+7)%7;return {residue:r,shift:r<=3?r:r-7};}
 function nextDay(a){const monthMax=MONTH_DAYS[a.m-1]+(a.m===2&&isLeap(a.y)?1:0);if(a.d<monthMax)return {y:a.y,m:a.m,d:a.d+1,iso:iso(a.y,a.m,a.d+1)};if(a.m<12)return {y:a.y,m:a.m+1,d:1,iso:iso(a.y,a.m+1,1)};if(a.y===9999)return null;return {y:a.y+1,m:1,d:1,iso:iso(a.y+1,1,1)};}
 /* Only unambiguous complete ISO dates: YYYY-MM-DD, YYYY-MM-DD..YYYY-MM-DD;
